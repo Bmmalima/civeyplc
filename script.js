@@ -97,4 +97,46 @@ contactForm.addEventListener("submit", (event) => {
   window.location.href = mailto;
 });
 
+const courseFilters = document.querySelectorAll(".course-filter");
+const courseCards = document.querySelectorAll(".course-card");
+const courseForm = document.querySelector("#course-form");
+const courseFormStatus = document.querySelector("#course-form-status");
+
+courseFilters.forEach((filter) => {
+  filter.addEventListener("click", () => {
+    const category = filter.dataset.courseFilter;
+    courseFilters.forEach((button) => {
+      const selected = button === filter;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    courseCards.forEach((card) => {
+      card.hidden = category !== "all" && card.dataset.courseCategory !== category;
+    });
+  });
+});
+
+courseForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!courseForm.reportValidity()) return;
+
+  const formData = new FormData(courseForm);
+  const message = [
+    "Hello Civey PLC, I would like to register for a training course.",
+    "",
+    `Name: ${formData.get("studentName")}`,
+    `Phone / WhatsApp: ${formData.get("studentPhone")}`,
+    `Email: ${formData.get("studentEmail") || "Not provided"}`,
+    `Course: ${formData.get("studentCourse")}`,
+    "Mode: Online",
+    "Duration: 2 weeks",
+  ].join("\n");
+  const whatsappUrl = `https://wa.me/255615288736?text=${encodeURIComponent(message)}`;
+
+  courseFormStatus.textContent = language === "en"
+    ? "Opening WhatsApp with your registration details."
+    : "Tunafungua WhatsApp ikiwa na maelezo yako ya usajili.";
+  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+});
+
 document.querySelector("#year").textContent = new Date().getFullYear();
